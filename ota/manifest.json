@@ -1,9 +1,9 @@
 {
-  "bundleCode": 2,
-  "bundleVersion": "1.0.1",
+  "bundleCode": 3,
+  "bundleVersion": "1.0.2",
   "minNativeVersionCode": 1,
-  "sha256": "c47f21f958564f08b3700b8ec6bc755bdabb5f6dc55f6b629e43e5127a6ab845",
-  "contentFingerprint": "16808112e12114b85ab3fadd19f4716b38a82c61b5ab2af966c1e2abf664e8a7",
-  "changelog": "v1.0.1 컴활 필기 전용(전 강좌 완강 체크 · 12/16·12/19 D-Day · CBT 과락 판정)",
-  "updatedAt": "2026-12-07T05:12:42.025190+00:00"
+  "sha256": "6e25daf5480b78e4d4909ab0e8f840dfecc173551fbe6d979334eb1decbe77cb",
+  "contentFingerprint": "c6d53d165acfc360f4190da1980a43767ffd9e35d822f713688bfb689f7960fa",
+  "changelog": "feat(ota): add dedicated Comhwal written exam mode (v1.0.1)",
+  "updatedAt": "2026-12-07T05:12:50.822011+00:00"
 }
