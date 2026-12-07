@@ -1,9 +1,9 @@
 {
-  "bundleCode": 4,
-  "bundleVersion": "1.0.3",
+  "bundleCode": 5,
+  "bundleVersion": "1.0.4",
   "minNativeVersionCode": 1,
-  "sha256": "664e05d7ed027483c094022edf4492dbdf1c8bdd15c068537878870f05b31529",
-  "contentFingerprint": "90236d748d06885042ccb1f8f9fe117700525081eef546e699ee880719e15a81",
-  "changelog": "v1.0.3 플랜A: [2026 컴활의 정석] 실제 53강 + 1차(12/16)·2차(12/19) 듀얼 D-Day + 배속 자동 포모도로",
-  "updatedAt": "2026-12-07T05:26:41.427314+00:00"
+  "sha256": "f093c47a2e110536e71e0b48442a5b3e5f596aab06eff85b3dddc960b5cf3de1",
+  "contentFingerprint": "a281aeba64867e0185db99e53be78eab3fb7c2f82cd012c24d58f9c21b4eb2e4",
+  "changelog": "feat(ota): Plan A 53-lecture playlist, dual exam dates & speed-paced blocks",
+  "updatedAt": "2026-12-07T05:26:50.652508+00:00"
 }
