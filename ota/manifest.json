@@ -1,9 +1,9 @@
 {
-  "bundleCode": 3,
-  "bundleVersion": "1.0.2",
+  "bundleCode": 4,
+  "bundleVersion": "1.0.3",
   "minNativeVersionCode": 1,
-  "sha256": "6e25daf5480b78e4d4909ab0e8f840dfecc173551fbe6d979334eb1decbe77cb",
-  "contentFingerprint": "c6d53d165acfc360f4190da1980a43767ffd9e35d822f713688bfb689f7960fa",
-  "changelog": "feat(ota): add dedicated Comhwal written exam mode (v1.0.1)",
-  "updatedAt": "2026-12-07T05:12:50.822011+00:00"
+  "sha256": "664e05d7ed027483c094022edf4492dbdf1c8bdd15c068537878870f05b31529",
+  "contentFingerprint": "90236d748d06885042ccb1f8f9fe117700525081eef546e699ee880719e15a81",
+  "changelog": "v1.0.3 플랜A: [2026 컴활의 정석] 실제 53강 + 1차(12/16)·2차(12/19) 듀얼 D-Day + 배속 자동 포모도로",
+  "updatedAt": "2026-12-07T05:26:41.427314+00:00"
 }

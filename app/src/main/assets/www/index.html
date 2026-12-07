@@ -266,29 +266,31 @@
     <main id="viewComhwal" class="tab-view">
       <header class="page-header">
         <div>
-          <h1 class="page-title">컴활 1급 필기 전용</h1>
-          <p class="page-subtitle">노트북(전 강좌+CBT) · 패드(3색 마킹) · 폰(진도·페이스메이커)</p>
+          <h1 class="page-title">컴활 1급 필기 · 플랜 A</h1>
+          <p class="page-subtitle">[2026 컴활의 정석] 53강 · 1차 12/16(수) · 2차 12/19(토)</p>
         </div>
-        <button id="btnChSetupModal" class="btn-ghost-sm" type="button">강의 세팅</button>
+        <button id="btnChResetPlaylist" class="btn-ghost-sm" type="button">초기화</button>
       </header>
 
       <div class="scroll-body">
-        <!-- D-Day & Pace Card -->
+        <!-- Plan A Dual Exam D-Day & Pace Card -->
         <section class="card-section ch-dday-card">
           <div class="ch-dday-top">
-            <div>
-              <span id="chDDayBadge" class="ch-dday-pill">D-9</span>
-              <strong id="chExamDateLabel" class="ch-exam-date">2026-12-16 (수) 시험</strong>
+            <div class="ch-dual-dday">
+              <span id="chDDay1Badge" class="ch-dday-pill">1차 D-9</span>
+              <span class="ch-exam-date">12/16(수)</span>
+              <span id="chDDay2Badge" class="ch-dday-pill ch-pill-sub">2차 D-12</span>
+              <span class="ch-exam-date">12/19(토)</span>
             </div>
-            <div class="ch-date-btns">
-              <button id="btnChDate16" class="ch-date-chip active" type="button">12/16(수)</button>
-              <button id="btnChDate19" class="ch-date-chip" type="button">12/19(토)</button>
-              <input id="chExamDateInput" type="date" class="ch-date-picker" value="2026-12-16" aria-label="시험일 직접 선택" />
+            <div class="seg-control" role="group" aria-label="영상 배속">
+              <button type="button" class="seg-btn" data-ch-speed="1">1.0x</button>
+              <button type="button" class="seg-btn" data-ch-speed="1.25">1.25x</button>
+              <button type="button" class="seg-btn active" data-ch-speed="1.5">1.5x</button>
             </div>
           </div>
 
           <div class="ch-progress-meta">
-            <span id="chProgressText">전 강좌 완강: 0 / 32강 (0%)</span>
+            <span id="chProgressText">개념 0/35강 · 기출 0/18강</span>
             <span id="chStarCountText" class="ch-star-count">★ 약점 0강</span>
           </div>
           <div class="subj-bar-track">
@@ -296,46 +298,56 @@
           </div>
 
           <div id="chDailyQuotaBox" class="ch-quota-box">
-            오늘 권장 완강: <strong>4강</strong> · 영상 2~3강 시청 후 <strong>CBT 15분</strong> 전환
+            플랜 A (12/7~12/10 개념 완주): 계산 중...
           </div>
         </section>
 
-        <!-- 3-Device Pacemaker Quick Launch -->
+        <!-- Smart Video-Pace Pomodoro Pacemaker -->
         <section class="card-section">
           <div class="section-head">
-            <h2 class="section-title">3기기 운용 페이스메이커</h2>
+            <h2 class="section-title">배속 맞춤 포모도로 페이스메이커</h2>
             <span id="chStreakBadge" class="count-pill">연속 영상 0강</span>
           </div>
+
+          <div id="chNextBlockBox" class="ch-next-block">
+            <div class="ch-block-label">다음 추천 시청 블록</div>
+            <div id="chNextBlockTitle" class="ch-block-title">계산 중...</div>
+            <div id="chNextBlockMeta" class="ch-block-meta"></div>
+          </div>
+
           <div id="chCbtNudge" class="nudge-card hidden">
             <span class="nudge-text">영상을 연달아 봤어요! '이해 착각'을 깨기 위해 노트북 CBT 15분 풀어볼까요?</span>
             <button id="btnChNudgeCbt" class="nudge-btn" type="button">CBT 시작</button>
           </div>
+
           <div class="ch-action-grid">
             <button id="btnChStartVideo" class="ch-mode-btn ch-mode-video" type="button">
-              <strong>🎬 영상 완주 타이머</strong>
-              <span>45분 · 백색소음 OFF · 10초 체크</span>
+              <strong id="btnChVideoTitle">🎬 맞춤 블록 시작</strong>
+              <span id="btnChVideoSub">배속 길이에 딱 맞춘 집중 + 휴식</span>
             </button>
             <button id="btnChStartCbt" class="ch-mode-btn ch-mode-cbt" type="button">
               <strong>💻 CBT 타임어택</strong>
-              <span>15분 기출 · 과락/합격 판정</span>
+              <span>20분 기출 풀이 · 과락/합격 판정</span>
             </button>
           </div>
         </section>
 
-        <!-- Full Curriculum Checklist -->
+        <!-- Full 53-Lecture Checklist -->
         <section class="card-section">
           <div class="section-head">
-            <h2 class="section-title">전 강좌 도장 깨기 체크리스트</h2>
-            <span id="chFilteredCount" class="count-pill">32강</span>
+            <h2 class="section-title">전 강좌 53강 도장 깨기</h2>
+            <span id="chFilteredCount" class="count-pill">53강</span>
           </div>
-          <p class="section-hint">노트북으로 1.25~1.5배속 완주 후 체크하세요. 이해 안 된 강좌는 <strong>★ 약점</strong>을 눌러 이동 중 복습합니다.</p>
+          <p class="section-hint">노트북 1.5x 원테이크 시청 후 체크하세요. 기출 18강은 CBT 먼저 풀고 오답만 발췌 시청합니다.</p>
 
           <div class="ch-filter-row" role="group">
             <button type="button" class="ch-filter-chip active" data-ch-filter="all">전체</button>
-            <button type="button" class="ch-filter-chip" data-ch-filter="1">1과목 컴일</button>
-            <button type="button" class="ch-filter-chip" data-ch-filter="2">2과목 엑셀</button>
-            <button type="button" class="ch-filter-chip" data-ch-filter="3">3과목 DB</button>
-            <button type="button" class="ch-filter-chip" data-ch-filter="star">★ 약점만</button>
+            <button type="button" class="ch-filter-chip" data-ch-filter="0">OT</button>
+            <button type="button" class="ch-filter-chip" data-ch-filter="1">1과목</button>
+            <button type="button" class="ch-filter-chip" data-ch-filter="2">2과목</button>
+            <button type="button" class="ch-filter-chip" data-ch-filter="3">3과목</button>
+            <button type="button" class="ch-filter-chip" data-ch-filter="past">기출1~6회</button>
+            <button type="button" class="ch-filter-chip" data-ch-filter="star">★약점</button>
           </div>
 
           <div id="chLectureList" class="stack-list compact-top"></div>
