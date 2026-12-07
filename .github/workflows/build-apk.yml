@@ -1,0 +1,70 @@
+name: Build & Release FocusLoop APK (Cloud)
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'app/src/main/java/**'
+      - 'app/src/main/res/**'
+      - 'app/src/main/AndroidManifest.xml'
+      - 'app/build.gradle.kts'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+
+      - name: Read version from app/build.gradle.kts
+        id: ver
+        run: |
+          VNAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -n 1)
+          VCODE=$(grep -oP 'versionCode\s*=\s*\K\d+' app/build.gradle.kts | head -n 1)
+          echo "version_name=$VNAME" >> $GITHUB_OUTPUT
+          echo "version_code=$VCODE" >> $GITHUB_OUTPUT
+          echo "tag_name=v$VNAME" >> $GITHUB_OUTPUT
+          echo "apk_name=FocusLoop-v$VNAME.apk" >> $GITHUB_OUTPUT
+
+      - name: Build Signed Release APK
+        run: |
+          gradle assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk "${{ steps.ver.outputs.apk_name }}"
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.ver.outputs.apk_name }}
+          path: ${{ steps.ver.outputs.apk_name }}
+
+      - name: Publish Initial/Native APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag_name }}
+          name: "FocusLoop ${{ steps.ver.outputs.tag_name }} (1차 설치용 네이티브 셸 + OTA 내장)"
+          body: |
+            ### 🍅 포커스루프 (FocusLoop) ${{ steps.ver.outputs.tag_name }}
+            - **1회 설치 후 무재설치 네트워크 OTA 지원**: 이 APK를 최초 1회 설치하면, 이후 학습 루프·UI·테마·통계·사운드 업데이트는 추가 APK 설치 없이 앱 내부 OTA 엔진으로 자동 업데이트됩니다.
+            - **핵심 학습 기능**: 50/10 장기시험 & 25/5 스프린트 듀얼 포모도로, 종료 직후 2-Step 키보드 안전 블러팅(백지 복습), 1·4·7·14일 간격 반복 큐, 인터리빙 과목 전환, 폰 뒤집기(Flip-to-Focus), 오프라인 백색소음 합성 엔진.
+          files: ${{ steps.ver.outputs.apk_name }}
+          prerelease: false
+          make_latest: true

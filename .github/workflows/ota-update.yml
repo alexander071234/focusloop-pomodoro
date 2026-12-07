@@ -1,0 +1,34 @@
+name: Publish Zero-Reinstall OTA Web Bundle
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'app/src/main/assets/www/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pack-ota:
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package & Hash OTA Bundle
+        run: |
+          python3 scripts/pack_ota.py --auto-bump --changelog "${{ github.event.head_commit.message }}"
+
+      - name: Commit updated OTA bundle & manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ota/ app/src/main/assets/www/version.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(ota): publish network OTA bundle [skip ci]"
+            git push
+          fi

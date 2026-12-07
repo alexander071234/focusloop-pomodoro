@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="amoled">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>포커스루프 (FocusLoop)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+
+    <!-- Subtle OTA Update Ready Banner (only shown when IDLE and new OTA bundle is staged) -->
+    <div id="otaReadyBanner" class="ota-banner hidden" role="status">
+      <div class="ota-banner-text">
+        <span class="ota-dot"></span>
+        <span id="otaBannerMsg">새 학습 업데이트가 준비되었습니다 (재설치 없음)</span>
+      </div>
+      <button id="btnApplyOtaNow" class="btn-ota-apply" type="button">즉시 적용</button>
+    </div>
+
+    <!-- Distraction Return Nudge Toast -->
+    <div id="toastBar" class="toast-bar hidden" role="alert"></div>
+
+    <!-- ==================== TAB 1: HOME / TIMER LAUNCHPAD ==================== -->
+    <main id="viewTimer" class="tab-view active">
+      <header class="top-bar">
+        <button id="btnDueBadge" class="due-pill" type="button" aria-label="오늘의 복습 큐로 이동">
+          <span class="due-pill-dot" id="duePillDot"></span>
+          <span id="duePillText">오늘 복습 0개</span>
+        </button>
+
+        <div class="top-actions">
+          <button id="btnSoundQuick" class="icon-btn" type="button" aria-label="백색소음 설정" title="몰입 사운드">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+            <span id="soundActiveDot" class="mini-indicator hidden"></span>
+          </button>
+
+          <button id="btnThemeQuick" class="icon-btn" type="button" aria-label="테마 전환" title="AMOLED / 세피아 테마 전환">
+            <svg id="iconThemeMoon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Adaptive Mode / Interleaving Smart Nudge -->
+      <div id="smartNudgeCard" class="nudge-card hidden">
+        <span id="smartNudgeText" class="nudge-text"></span>
+        <button id="btnSmartNudgeAction" class="nudge-btn" type="button">전환</button>
+      </div>
+
+      <!-- Center Timer Ring (Responsive 164~198px for 360x640dp safety) -->
+      <section class="launchpad-center">
+        <div class="ring-wrap">
+          <svg class="timer-ring-svg" viewBox="0 0 200 200">
+            <circle class="ring-track" cx="100" cy="100" r="90"></circle>
+            <circle id="launchRingProgress" class="ring-progress" cx="100" cy="100" r="90"></circle>
+          </svg>
+          <div class="ring-inner">
+            <span id="studyModeLabel" class="mode-tag">장기 시험 호흡</span>
+            <div id="launchTimeDisplay" class="timer-digits">50:00</div>
+            <span id="launchBreakHint" class="break-hint">집중 후 블러팅 · 10분 휴식</span>
+          </div>
+        </div>
+
+        <div class="preset-row" role="group" aria-label="타이머 모드 선택">
+          <button class="preset-chip" data-preset="25-5" type="button">25 / 5 스프린트</button>
+          <button class="preset-chip active" data-preset="50-10" type="button">50 / 10 실전</button>
+          <button class="preset-chip" data-preset="custom" type="button" id="btnCustomPreset">커스텀</button>
+          <button class="preset-chip" data-preset="stopwatch" type="button">스톱워치</button>
+        </div>
+      </section>
+
+      <!-- Bottom Thumb Zone (Safe 24px side margin to avoid Android edge-back conflict) -->
+      <section class="launchpad-bottom">
+        <div id="subjectSwitcherCard" class="subject-switcher" aria-label="과목 전환 카드">
+          <button id="btnPrevSubject" class="subj-nav-btn" type="button" aria-label="이전 과목">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+
+          <div class="subj-center" id="subjCenterTap">
+            <div class="subj-title-row">
+              <span id="currentSubjDot" class="subj-dot"></span>
+              <span id="currentSubjName" class="subj-name">전공 핵심이론</span>
+              <button id="btnPassStageChip" class="pass-chip" type="button" title="탭하여 회독 단계 변경">1~2회독 · 흐름</button>
+            </div>
+            <div id="currentTaskSub" class="subj-sub">탭하여 학습 주제 지정 또는 좌우로 교차 과목 전환</div>
+          </div>
+
+          <button id="btnNextSubject" class="subj-nav-btn" type="button" aria-label="다음 과목">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+
+        <div class="cta-row">
+          <button id="btnStartFocus" class="btn-primary-cta" type="button">
+            <span>집중 시작</span>
+          </button>
+          <button id="btnFlipToggle" class="btn-flip-icon" type="button" aria-label="폰 뒤집기 자동 시작 토글" title="폰을 뒤집어 놓으면 자동 시작">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+              <path d="M2 12c2.5-3 6-4.5 10-4.5s7.5 1.5 10 4.5"></path>
+              <polyline points="19 9 22 12 19 15"></polyline>
+            </svg>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== TAB 2: REVIEW QUEUE & TODAY TASKS ==================== -->
+    <main id="viewReview" class="tab-view">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">복습 큐 &amp; 할 일</h1>
+          <p class="page-subtitle">1·4·7·14일 망각 곡선 인출 큐와 오늘 목표</p>
+        </div>
+        <button id="btnAddSubjectModal" class="btn-ghost-sm" type="button">+ 과목 관리</button>
+      </header>
+
+      <div class="scroll-body">
+        <!-- Spaced Repetition Queue -->
+        <section class="card-section">
+          <div class="section-head">
+            <h2 class="section-title">오늘의 간격 반복 큐</h2>
+            <span id="reviewCountBadge" class="count-pill">0건</span>
+          </div>
+          <p class="section-hint">가림 막대를 <strong>길게 누르면(Peek)</strong> 지난 블러팅 키워드를 셀프 테스트할 수 있습니다.</p>
+          <div id="reviewQueueList" class="stack-list"></div>
+        </section>
+
+        <!-- Today Tasks -->
+        <section class="card-section">
+          <div class="section-head">
+            <h2 class="section-title">오늘 학습 할 일</h2>
+            <span id="taskProgressBadge" class="count-pill">0 / 0</span>
+          </div>
+
+          <form id="formAddTask" class="task-add-row">
+            <select id="taskSubjectSelect" class="input-select" aria-label="과목 선택"></select>
+            <input id="taskTitleInput" class="input-text" type="text" maxlength="60" placeholder="단원 또는 문제집 범위 입력" />
+            <select id="taskPomoEst" class="input-est" aria-label="예상 포모도로 수">
+              <option value="1">🍅×1</option>
+              <option value="2" selected>🍅×2</option>
+              <option value="3">🍅×3</option>
+              <option value="4">🍅×4</option>
+            </select>
+            <button class="btn-add-mini" type="submit">추가</button>
+          </form>
+
+          <div id="todayTaskList" class="stack-list"></div>
+        </section>
+
+        <!-- Upcoming Spaced Reviews Preview -->
+        <details class="collapsible-section">
+          <summary class="collapsible-summary">예정된 복습 일정 보기 (D+1 ~ D+14)</summary>
+          <div id="upcomingReviewList" class="stack-list compact-top"></div>
+        </details>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 3: STATS & OTA SETTINGS ==================== -->
+    <main id="viewStats" class="tab-view">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">몰입 기록 &amp; 설정</h1>
+          <p class="page-subtitle">타인 비교 없이 어제의 나와 비교하는 순공 밀도</p>
+        </div>
+      </header>
+
+      <div class="scroll-body">
+        <!-- Key Metrics Grid -->
+        <section class="metrics-grid">
+          <div class="metric-card">
+            <span class="metric-label">오늘 순공 시간</span>
+            <strong id="statTodayTime" class="metric-value">0분</strong>
+            <span id="statTodaySessions" class="metric-sub">0 세션 완료</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">유효 순공률</span>
+            <strong id="statEffectiveRate" class="metric-value">--%</strong>
+            <span class="metric-sub">고밀도 집중 비율</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">인출 성공률</span>
+            <strong id="statRecallRate" class="metric-value">--%</strong>
+            <span id="statBlurtsCount" class="metric-sub">누적 블러팅 0회</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">7일 누적 순공</span>
+            <strong id="statWeekTime" class="metric-value">0시간 0분</strong>
+            <span class="metric-sub">최근 7일 합계</span>
+          </div>
+        </section>
+
+        <!-- Subject Distribution -->
+        <section class="card-section">
+          <div class="section-head">
+            <h2 class="section-title">과목별 학습 비중 &amp; 회독</h2>
+          </div>
+          <div id="subjectStatsList" class="stack-list"></div>
+        </section>
+
+        <!-- Today's Chronological Session & Blurt Log -->
+        <section class="card-section">
+          <div class="section-head">
+            <h2 class="section-title">최근 집중 &amp; 블러팅 로그</h2>
+          </div>
+          <div id="sessionLogList" class="stack-list"></div>
+        </section>
+
+        <!-- Network OTA & Environment Settings -->
+        <section class="card-section">
+          <div class="section-head">
+            <h2 class="section-title">환경 &amp; 네트워크 OTA 업데이트</h2>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">화면 테마</div>
+              <div class="setting-desc">야간 눈부심 억제 AMOLED vs 주간 세피아 종이</div>
+            </div>
+            <div class="seg-control">
+              <button type="button" class="seg-btn active" data-theme-pick="amoled">AMOLED</button>
+              <button type="button" class="seg-btn" data-theme-pick="sepia">세피아</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">저전력 초 단위 숨김</div>
+              <div class="setting-desc">집중 중 분(m) 단위만 표시해 배터리·시선 분산 절감</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="chkHideSeconds" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">네트워크 OTA 무재설치 업데이트</div>
+              <div id="otaStatusDesc" class="setting-desc">APK 재설치 없이 최신 학습법·UI 번들을 자동 유지합니다</div>
+            </div>
+            <button id="btnCheckOta" class="btn-ghost-sm" type="button">업데이트 확인</button>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">로컬 학습 데이터 백업</div>
+              <div class="setting-desc">모든 회독·블러팅·통계 기록 JSON 내보내기/복원</div>
+            </div>
+            <div class="btn-pair">
+              <button id="btnExportBackup" class="btn-ghost-sm" type="button">내보내기</button>
+              <button id="btnImportBackup" class="btn-ghost-sm" type="button">불러오기</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ==================== BOTTOM NAVIGATION ==================== -->
+    <nav id="bottomNav" class="bottom-nav" aria-label="메인 탭">
+      <button class="nav-tab active" data-tab="viewTimer" type="button">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="13" r="8"></circle>
+          <polyline points="12 9 12 13 14.5 14.5"></polyline>
+          <line x1="9" y1="2" x2="15" y2="2"></line>
+        </svg>
+        <span>집중 타이머</span>
+      </button>
+      <button class="nav-tab" data-tab="viewReview" type="button">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+        </svg>
+        <span>복습 · 할일</span>
+        <span id="navReviewBadge" class="nav-badge hidden">0</span>
+      </button>
+      <button class="nav-tab" data-tab="viewStats" type="button">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        <span>기록 · 설정</span>
+      </button>
+    </nav>
+
+    <!-- ==================== SCREEN 2: ZERO-DISTRACTION ACTIVE FOCUS / BREAK OVERLAY ==================== -->
+    <section id="activeFocusOverlay" class="focus-overlay hidden" aria-live="polite">
+      <div id="burnInShiftContainer" class="focus-shift-box">
+        <div class="focus-meta-top">
+          <span id="activePhaseBadge" class="active-phase-chip">집중 중</span>
+          <span id="activeSubjMeta" class="active-subj-text">전공 핵심이론 · 1~2회독</span>
+        </div>
+
+        <div id="activeTaskTitle" class="active-task-caption"></div>
+
+        <div id="activeTimeDigits" class="active-timer-digits">50:00</div>
+
+        <div class="active-progress-track">
+          <div id="activeProgressBar" class="active-progress-fill"></div>
+        </div>
+
+        <div id="activeSubHint" class="active-sub-hint">화면을 탭하면 컨트롤이 표시됩니다</div>
+      </div>
+
+      <!-- Quiet 1-second thought parking button (always accessible without breaking flow) -->
+      <button id="btnOpenParking" class="btn-parking-lot" type="button">
+        + 잡념·단어 파킹 <span id="parkingCountChip" class="parking-count hidden">0</span>
+      </button>
+
+      <!-- Auto-hiding Focus Controls (revealed on tap, 1.5s long-press early finish) -->
+      <div id="activeControlsBar" class="active-controls">
+        <button id="btnActiveSound" class="ctrl-btn-secondary" type="button">사운드</button>
+        <button id="btnPauseResume" class="ctrl-btn-primary" type="button">일시정지</button>
+        <button id="btnEarlyFinishHold" class="ctrl-btn-hold" type="button">
+          <span id="earlyFinishFill" class="hold-fill"></span>
+          <span id="earlyFinishLabel" class="hold-label">길게 눌러 종료</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: GOLDEN-TIME BLURTING & RECALL MODAL (2-STEP IME SAFE) ==================== -->
+    <section id="blurtModal" class="blurt-modal hidden" role="dialog" aria-modal="true">
+      <div class="blurt-header">
+        <div>
+          <span id="blurtStageTag" class="blurt-stage-tag">인출 골든타임 · 1~2회독</span>
+          <h2 id="blurtSubjectTitle" class="blurt-title">책을 덮고 핵심 키워드를 꺼내보세요</h2>
+        </div>
+        <div class="blurt-header-right">
+          <span id="blurtElapsedChip" class="elapsed-chip">00:00</span>
+          <button id="btnSkipBlurt" class="btn-skip-text" type="button">건너뛰고 휴식</button>
+        </div>
+      </div>
+
+      <p id="blurtPromptGuide" class="blurt-guide">
+        완벽히 적지 마세요! 방금 본 파트의 큰 목차나 기억나는 핵심 단어 3개만 던져보세요.
+      </p>
+
+      <!-- Previous Blurt Spoiler Comparison (if past blurt exists for same subject/topic) -->
+      <div id="prevBlurtBox" class="prev-blurt-box hidden">
+        <div class="prev-blurt-label">이전 회독 블러팅 비교 (길게 눌러 확인)</div>
+        <div id="prevBlurtSpoiler" class="spoiler-mask" tabindex="0">
+          <span class="spoiler-cover-label">길게 눌러 이전 키워드 보기</span>
+          <span id="prevBlurtContent" class="spoiler-secret"></span>
+        </div>
+      </div>
+
+      <!-- Flexible Editor Area (expands cleanly when IME opens) -->
+      <div class="blurt-editor-wrap">
+        <textarea
+          id="blurtTextarea"
+          class="blurt-textarea"
+          placeholder="기억나는 키워드, 개념 연결고리, 헷갈린 선지를 자유롭게 적어보세요..."
+        ></textarea>
+      </div>
+
+      <!-- STEP 1 BAR: Shown ONLY while typing / IME is open (Prevents accidental 3-button touches!) -->
+      <div id="blurtImeActionRow" class="blurt-ime-bar hidden">
+        <span class="ime-safe-hint">입력 중 오터치 방지 보호됨</span>
+        <button id="btnFinishTypingBlurt" class="btn-done-typing" type="button">입력 완료 · 평가하기</button>
+      </div>
+
+      <!-- STEP 2 PANEL: Shown ONLY when keyboard is closed! -->
+      <div id="blurtEvalPanel" class="blurt-eval-panel">
+        <div class="focus-quality-row">
+          <span class="fq-label">이번 세션 몰입도</span>
+          <div class="fq-chips" role="group">
+            <button type="button" class="fq-chip" data-fq="low">산만함</button>
+            <button type="button" class="fq-chip" data-fq="mid">보통</button>
+            <button type="button" class="fq-chip active" data-fq="high">고밀도 몰입</button>
+          </div>
+        </div>
+
+        <div class="eval-prompt-label">기억 인출 난이도 선택 → 다음 간격 반복 자동 예약 &amp; 휴식 시작</div>
+        <div class="eval-btn-grid">
+          <button type="button" class="btn-eval eval-again" data-eval="again">
+            <strong>모름 · 막힘</strong>
+            <span>내일 복습 (D+1)</span>
+          </button>
+          <button type="button" class="btn-eval eval-hard" data-eval="hard">
+            <strong>애매함</strong>
+            <span id="evalHardSub">4일 뒤 (D+4)</span>
+          </button>
+          <button type="button" class="btn-eval eval-easy" data-eval="easy">
+            <strong>명쾌히 인출</strong>
+            <span id="evalEasySub">7일 뒤 (D+7)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LIGHTWEIGHT MODALS (Sound, Custom Timer, Parking Lot, Subject Manager) ==================== -->
+    <div id="modalBackdrop" class="modal-backdrop hidden">
+      <!-- Ambient Sound Sheet -->
+      <div id="sheetSound" class="bottom-sheet hidden">
+        <div class="sheet-head">
+          <h3>몰입 백색소음 (오프라인 합성 엔진)</h3>
+          <button class="btn-close-sheet" data-close-sheet type="button">닫기</button>
+        </div>
+        <p class="sheet-desc">화면이 꺼지거나 폰을 뒤집어 놓아도 배터리 부담 없이 부드럽게 재생됩니다.</p>
+        <div class="sound-grid">
+          <button type="button" class="sound-card active" data-sound="none">음소거</button>
+          <button type="button" class="sound-card" data-sound="rain">차분한 빗소리</button>
+          <button type="button" class="sound-card" data-sound="library">심야 도서관</button>
+          <button type="button" class="sound-card" data-sound="brown">딥 브라운노이즈</button>
+        </div>
+        <div class="vol-row">
+          <span>볼륨</span>
+          <input id="soundVolumeRange" type="range" min="10" max="100" value="45" />
+        </div>
+      </div>
+
+      <!-- Custom Timer Sheet -->
+      <div id="sheetCustomTimer" class="bottom-sheet hidden">
+        <div class="sheet-head">
+          <h3>커스텀 포모도로 시간</h3>
+          <button class="btn-close-sheet" data-close-sheet type="button">닫기</button>
+        </div>
+        <div class="custom-inputs-row">
+          <label class="custom-field">
+            <span>집중 시간 (분)</span>
+            <input id="inputCustomFocusMin" type="number" min="1" max="180" value="40" />
+          </label>
+          <label class="custom-field">
+            <span>휴식 시간 (분)</span>
+            <input id="inputCustomBreakMin" type="number" min="1" max="60" value="10" />
+          </label>
+        </div>
+        <button id="btnSaveCustomTimer" class="btn-sheet-primary" type="button">적용하기</button>
+      </div>
+
+      <!-- 1-Second Thought Parking Sheet -->
+      <div id="sheetParking" class="bottom-sheet hidden">
+        <div class="sheet-head">
+          <h3>1초 잡념 · 검색어 파킹</h3>
+          <button class="btn-close-sheet" data-close-sheet type="button">닫기</button>
+        </div>
+        <p class="sheet-desc">지금 검색하러 이탈하지 말고 단어만 던져둔 뒤 휴식 시간에 확인하세요.</p>
+        <form id="formParking" class="parking-form">
+          <input id="inputParkingText" class="input-text" type="text" maxlength="80" placeholder="나중에 찾아볼 키워드나 할 일..." />
+          <button class="btn-add-mini" type="submit">던지기</button>
+        </form>
+        <div id="parkingList" class="stack-list compact-top"></div>
+      </div>
+
+      <!-- Subject & Task Quick Picker / Manager Sheet -->
+      <div id="sheetSubjects" class="bottom-sheet hidden">
+        <div class="sheet-head">
+          <h3>학습 과목 및 현재 주제</h3>
+          <button class="btn-close-sheet" data-close-sheet type="button">완료</button>
+        </div>
+        <label class="custom-field">
+          <span>이번 세션 세부 단원 / 주제 (선택)</span>
+          <input id="inputCurrentTopic" class="input-text" type="text" maxlength="60" placeholder="예: 행정행위의 부관 / 미적분 기출 3단원" />
+        </label>
+        <div id="subjectManageList" class="stack-list compact-top"></div>
+        <form id="formAddSubject" class="parking-form compact-top">
+          <input id="inputNewSubjectName" class="input-text" type="text" maxlength="24" placeholder="새 과목 추가 (예: 민법, 영어독해)" />
+          <button class="btn-add-mini" type="submit">과목 추가</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
