@@ -373,15 +373,17 @@
 
     const payload = {
       sessionId,
-      timerMode: cfg.timerMode,
-      studyMode: cfg.studyMode,
-      durationSeconds: cfg.timerMode === "STOPWATCH" ? 14400 : cfg.focusSec,
-      breakSeconds: cfg.breakSec,
+      timerMode: overrideOpts?.timerMode || cfg.timerMode,
+      studyMode: overrideOpts?.studyMode || cfg.studyMode,
+      durationSeconds: overrideOpts?.durationSeconds !== undefined
+        ? overrideOpts.durationSeconds
+        : (cfg.timerMode === "STOPWATCH" ? 14400 : cfg.focusSec),
+      breakSeconds: overrideOpts?.breakSeconds !== undefined ? overrideOpts.breakSeconds : cfg.breakSec,
       subjectId: subj.id,
       subjectName: subj.name,
       taskTitle: topic || "",
       passStage: subj.passStage || "1-2",
-      soundPreset: store.settings.soundPreset,
+      soundPreset: overrideOpts?.soundPreset !== undefined ? overrideOpts.soundPreset : store.settings.soundPreset,
       soundVolume: (Number(store.settings.soundVolume) || 45) / 100
     };
 
@@ -470,7 +472,14 @@
       if (hasNative && window.FocusNative.setImmersiveFocus) {
         window.FocusNative.setImmersiveFocus(false);
       }
-      openBlurtModalIfNeeded();
+      if (
+        (timerState.studyMode === "CH_VIDEO" || timerState.studyMode === "CH_CBT") &&
+        typeof window.__onComhwalSessionEnded === "function"
+      ) {
+        window.__onComhwalSessionEnded(timerState);
+      } else {
+        openBlurtModalIfNeeded();
+      }
     } else {
       // IDLE
       activeOverlay.classList.add("hidden");
@@ -1114,15 +1123,47 @@
       b.classList.toggle("active", b.getAttribute("data-tab") === tabId);
     });
     if (tabId === "viewTimer") renderLaunchpad();
+    if (tabId === "viewComhwal" && typeof window.__renderComhwalView === "function") window.__renderComhwalView();
     if (tabId === "viewReview") renderReviewAndTasks();
     if (tabId === "viewStats") renderStatsAndSettings();
   }
 
   function renderAllViews() {
     renderLaunchpad();
+    if (typeof window.__renderComhwalView === "function") window.__renderComhwalView();
     renderReviewAndTasks();
     renderStatsAndSettings();
   }
+
+  window.FocusAppBridge = {
+    getStore: () => store,
+    saveStore: persistStore,
+    startCustomSession: (opts) => startFocusNow(opts),
+    finishToBreak: (breakSec) => {
+      if (hasNative && window.FocusNative.startBreak) {
+        window.FocusNative.startBreak(breakSec || 300);
+      } else {
+        startBrowserFallbackTimer("BREAK", { breakSeconds: breakSec || 300 });
+      }
+    },
+    resetTimerToIdle: () => {
+      if (hasNative && window.FocusNative.resetTimer) {
+        window.FocusNative.resetTimer();
+      } else {
+        clearInterval(browserFallbackInterval);
+        timerState.phase = "IDLE";
+        syncUiWithTimerState(timerState);
+      }
+    },
+    openSheet,
+    closeAllSheets,
+    showToast,
+    haptic,
+    getTodayDateKey,
+    escapeHtml,
+    renderAllViews,
+    switchTab
+  };
 
   function escapeHtml(str) {
     return String(str || "")

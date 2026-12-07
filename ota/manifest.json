@@ -1,9 +1,9 @@
 {
-  "bundleCode": 1,
-  "bundleVersion": "1.0.0",
+  "bundleCode": 2,
+  "bundleVersion": "1.0.1",
   "minNativeVersionCode": 1,
-  "sha256": "94e158d5f3fdc9c725f3c6ccafb4d52cc19bcf1b00defa0ba0d2143b5a23a6f8",
-  "contentFingerprint": "ac7197961c353e97b4f22f93f391260ace3aa501edde1ff3708008cffd861775",
-  "changelog": "feat: FocusLoop v1.0.0 Android Pomodoro & Study Loop app with network OTA",
-  "updatedAt": "2026-12-07T04:34:42.725419+00:00"
+  "sha256": "c47f21f958564f08b3700b8ec6bc755bdabb5f6dc55f6b629e43e5127a6ab845",
+  "contentFingerprint": "16808112e12114b85ab3fadd19f4716b38a82c61b5ab2af966c1e2abf664e8a7",
+  "changelog": "v1.0.1 컴활 필기 전용(전 강좌 완강 체크 · 12/16·12/19 D-Day · CBT 과락 판정)",
+  "updatedAt": "2026-12-07T05:12:42.025190+00:00"
 }

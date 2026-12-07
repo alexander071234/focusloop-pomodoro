@@ -262,6 +262,97 @@
       </div>
     </main>
 
+    <!-- ==================== TAB 4: COMHWAL WRITTEN EXAM DEDICATED HUB ==================== -->
+    <main id="viewComhwal" class="tab-view">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">컴활 1급 필기 전용</h1>
+          <p class="page-subtitle">노트북(전 강좌+CBT) · 패드(3색 마킹) · 폰(진도·페이스메이커)</p>
+        </div>
+        <button id="btnChSetupModal" class="btn-ghost-sm" type="button">강의 세팅</button>
+      </header>
+
+      <div class="scroll-body">
+        <!-- D-Day & Pace Card -->
+        <section class="card-section ch-dday-card">
+          <div class="ch-dday-top">
+            <div>
+              <span id="chDDayBadge" class="ch-dday-pill">D-9</span>
+              <strong id="chExamDateLabel" class="ch-exam-date">2026-12-16 (수) 시험</strong>
+            </div>
+            <div class="ch-date-btns">
+              <button id="btnChDate16" class="ch-date-chip active" type="button">12/16(수)</button>
+              <button id="btnChDate19" class="ch-date-chip" type="button">12/19(토)</button>
+              <input id="chExamDateInput" type="date" class="ch-date-picker" value="2026-12-16" aria-label="시험일 직접 선택" />
+            </div>
+          </div>
+
+          <div class="ch-progress-meta">
+            <span id="chProgressText">전 강좌 완강: 0 / 32강 (0%)</span>
+            <span id="chStarCountText" class="ch-star-count">★ 약점 0강</span>
+          </div>
+          <div class="subj-bar-track">
+            <div id="chProgressBar" class="subj-bar-fill" style="width:0%"></div>
+          </div>
+
+          <div id="chDailyQuotaBox" class="ch-quota-box">
+            오늘 권장 완강: <strong>4강</strong> · 영상 2~3강 시청 후 <strong>CBT 15분</strong> 전환
+          </div>
+        </section>
+
+        <!-- 3-Device Pacemaker Quick Launch -->
+        <section class="card-section">
+          <div class="section-head">
+            <h2 class="section-title">3기기 운용 페이스메이커</h2>
+            <span id="chStreakBadge" class="count-pill">연속 영상 0강</span>
+          </div>
+          <div id="chCbtNudge" class="nudge-card hidden">
+            <span class="nudge-text">영상을 연달아 봤어요! '이해 착각'을 깨기 위해 노트북 CBT 15분 풀어볼까요?</span>
+            <button id="btnChNudgeCbt" class="nudge-btn" type="button">CBT 시작</button>
+          </div>
+          <div class="ch-action-grid">
+            <button id="btnChStartVideo" class="ch-mode-btn ch-mode-video" type="button">
+              <strong>🎬 영상 완주 타이머</strong>
+              <span>45분 · 백색소음 OFF · 10초 체크</span>
+            </button>
+            <button id="btnChStartCbt" class="ch-mode-btn ch-mode-cbt" type="button">
+              <strong>💻 CBT 타임어택</strong>
+              <span>15분 기출 · 과락/합격 판정</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Full Curriculum Checklist -->
+        <section class="card-section">
+          <div class="section-head">
+            <h2 class="section-title">전 강좌 도장 깨기 체크리스트</h2>
+            <span id="chFilteredCount" class="count-pill">32강</span>
+          </div>
+          <p class="section-hint">노트북으로 1.25~1.5배속 완주 후 체크하세요. 이해 안 된 강좌는 <strong>★ 약점</strong>을 눌러 이동 중 복습합니다.</p>
+
+          <div class="ch-filter-row" role="group">
+            <button type="button" class="ch-filter-chip active" data-ch-filter="all">전체</button>
+            <button type="button" class="ch-filter-chip" data-ch-filter="1">1과목 컴일</button>
+            <button type="button" class="ch-filter-chip" data-ch-filter="2">2과목 엑셀</button>
+            <button type="button" class="ch-filter-chip" data-ch-filter="3">3과목 DB</button>
+            <button type="button" class="ch-filter-chip" data-ch-filter="star">★ 약점만</button>
+          </div>
+
+          <div id="chLectureList" class="stack-list compact-top"></div>
+        </section>
+
+        <!-- CBT Score & Cutoff (40 / 60) Tracker -->
+        <section class="card-section">
+          <div class="section-head">
+            <h2 class="section-title">CBT 기출 점수 &amp; 과락(40점) 방어</h2>
+            <button id="btnChAddCbtScore" class="btn-ghost-sm" type="button">+ 점수 기록</button>
+          </div>
+          <div id="chCbtSummary" class="ch-cbt-summary">아직 기록된 CBT 회차가 없습니다.</div>
+          <div id="chCbtList" class="stack-list compact-top"></div>
+        </section>
+      </div>
+    </main>
+
     <!-- ==================== BOTTOM NAVIGATION ==================== -->
     <nav id="bottomNav" class="bottom-nav" aria-label="메인 탭">
       <button class="nav-tab active" data-tab="viewTimer" type="button">
@@ -271,6 +362,14 @@
           <line x1="9" y1="2" x2="15" y2="2"></line>
         </svg>
         <span>집중 타이머</span>
+      </button>
+      <button class="nav-tab" data-tab="viewComhwal" type="button">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+          <line x1="8" y1="21" x2="16" y2="21"></line>
+          <line x1="12" y1="17" x2="12" y2="21"></line>
+        </svg>
+        <span>컴활 필기</span>
       </button>
       <button class="nav-tab" data-tab="viewReview" type="button">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -465,9 +564,84 @@
           <button class="btn-add-mini" type="submit">과목 추가</button>
         </form>
       </div>
+      <!-- Comhwal Lecture Batch Setup Sheet -->
+      <div id="sheetChSetup" class="bottom-sheet hidden">
+        <div class="sheet-head">
+          <h3>컴활의 정석 2026 강의 수 세팅</h3>
+          <button class="btn-close-sheet" data-close-sheet type="button">닫기</button>
+        </div>
+        <p class="sheet-desc">실제 들으시는 영상 강좌 수에 맞춰 1·2·3과목 체크리스트를 자동 생성합니다.</p>
+        <div class="custom-inputs-row">
+          <label class="custom-field">
+            <span>1과목(컴일) 강수</span>
+            <input id="inputChCnt1" type="number" min="1" max="50" value="10" />
+          </label>
+          <label class="custom-field">
+            <span>2과목(엑셀) 강수</span>
+            <input id="inputChCnt2" type="number" min="1" max="50" value="12" />
+          </label>
+          <label class="custom-field">
+            <span>3과목(DB) 강수</span>
+            <input id="inputChCnt3" type="number" min="1" max="50" value="10" />
+          </label>
+        </div>
+        <button id="btnChRebuildList" class="btn-sheet-primary" type="button">강의 체크리스트 생성 (진도 초기화)</button>
+      </div>
+
+      <!-- Comhwal Video 10-sec Check Sheet (No Double Typing!) -->
+      <div id="sheetChVideoCheck" class="bottom-sheet hidden">
+        <div class="sheet-head">
+          <h3>🎬 영상 시청 완료 · 10초 체크</h3>
+          <button class="btn-close-sheet" data-close-sheet type="button">건너뛰기</button>
+        </div>
+        <p class="sheet-desc">패드에 3색 마킹한 내용을 폰에 다시 적지 마세요. 방금 본 강의 체크만 누르면 됩니다.</p>
+        <div id="chQuickCheckList" class="stack-list"></div>
+        <div class="eval-btn-grid">
+          <button id="btnChCheckOk" type="button" class="btn-eval eval-easy">
+            <strong>🟢 무난히 완강</strong>
+            <span>체크한 강의 완료</span>
+          </button>
+          <button id="btnChCheckStar" type="button" class="btn-eval eval-again">
+            <strong>🔴 ★ 약점 표시</strong>
+            <span>체크 + 복습 큐 등록</span>
+          </button>
+          <button id="btnChCheckGoCbt" type="button" class="btn-eval eval-hard">
+            <strong>💻 바로 CBT 15분</strong>
+            <span>완료 후 기출 확인</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Comhwal CBT Score Sheet -->
+      <div id="sheetChCbtScore" class="bottom-sheet hidden">
+        <div class="sheet-head">
+          <h3>💻 CBT 기출 점수 &amp; 과락 체크</h3>
+          <button class="btn-close-sheet" data-close-sheet type="button">닫기</button>
+        </div>
+        <label class="custom-field">
+          <span>기출 회차 / 메모</span>
+          <input id="inputChCbtLabel" class="input-text" type="text" maxlength="40" placeholder="예: 2025년 1회 기출" />
+        </label>
+        <div class="custom-inputs-row">
+          <label class="custom-field">
+            <span>1과목 컴일</span>
+            <input id="inputChScore1" type="number" min="0" max="100" step="5" value="70" />
+          </label>
+          <label class="custom-field">
+            <span>2과목 엑셀</span>
+            <input id="inputChScore2" type="number" min="0" max="100" step="5" value="55" />
+          </label>
+          <label class="custom-field">
+            <span>3과목 DB</span>
+            <input id="inputChScore3" type="number" min="0" max="100" step="5" value="60" />
+          </label>
+        </div>
+        <button id="btnChSaveCbtScore" class="btn-sheet-primary" type="button">합격/과락 판정 저장</button>
+      </div>
     </div>
 
   </div>
   <script src="./app.js"></script>
+  <script src="./comhwal.js"></script>
 </body>
 </html>
